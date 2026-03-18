@@ -1,0 +1,60 @@
+# bot_logic.py
+import re
+
+DANGEROUS_PATTERNS = {
+    "dehumanization": [
+        r"animals?", r"vermin", r"rats?", r"cockroaches?",
+        r"invaders?", r"inferior", r"subhuman"
+    ],
+    "us_vs_them": [
+        r"they are taking", r"our country", r"real citizens",
+        r"those people", r"don’t belong", r"do not belong"
+    ],
+    "collective_blame": [
+        r"all of them", r"they always", r"they never"
+    ]
+}
+
+CASE_STUDIES = {
+    "rwanda": "Before the Rwandan genocide, mass media referred to Tutsis as 'cockroaches,' normalizing violence.",
+    "rohingya": "In Myanmar, Rohingya Muslims were labeled as foreigners before mass violence.",
+    "congo": "Banyamulenge communities were targeted as outsiders during instability."
+}
+
+def detect_dangerous_speech(text):
+    found = []
+    for category, patterns in DANGEROUS_PATTERNS.items():
+        for pattern in patterns:
+            if re.search(pattern, text.lower()):
+                found.append(category)
+                break
+    return found
+
+def generate_response(user_text):
+    flags = detect_dangerous_speech(user_text)
+
+    if not flags:
+        return (
+            "I don’t detect dangerous speech here. "
+            "If you'd like, I can still analyze how rhetoric shapes public opinion."
+        )
+
+    response = "⚠️ Language Analysis\n\n"
+
+    if "dehumanization" in flags:
+        response += "- Dehumanization increases risk of mass violence.\n"
+    if "us_vs_them" in flags:
+        response += "- 'Us vs. them' framing fuels fear.\n"
+    if "collective_blame" in flags:
+        response += "- Collective blame removes individual accountability.\n"
+
+    response += "\n📚 Historical parallels:\n"
+    response += f"- {CASE_STUDIES['rwanda']}\n"
+    response += f"- {CASE_STUDIES['rohingya']}\n"
+
+    response += (
+        "\nThis tool is educational, not punitive. "
+        "Would you like help rephrasing this idea?"
+    )
+
+    return response
